@@ -18,22 +18,22 @@ namespace Breach.MiniInstaller
 
         public static bool Strip(DirectoryInfo folder)
         {
-            LoadMonoMod();
+            Tools.LoadMonoMod();
             Directory.SetCurrentDirectory(folder.FullName);
             Log($"Stripping Axiom Verge binaries in '{folder.FullName}'...");
 
-            SetPaths(folder);
+            Paths.SetPaths(folder);
 
             try
             {
-                if (!Directory.Exists(stripDirectory)) Directory.CreateDirectory(stripDirectory);
+                if (!Directory.Exists(Paths.stripDirectory)) Directory.CreateDirectory(Paths.stripDirectory);
 
                 foreach (var config in stripConfig)
                 {
                     var source = Path.Combine(folder.FullName, config.SourceFile);
                     if (File.Exists(source))
                     {
-                        var dest = Path.Combine(stripDirectory, config.DestFile);
+                        var dest = Path.Combine(Paths.stripDirectory, config.DestFile);
                         Log($"Stripping '{source}' -> '{dest}'");
                         PublicizeAssembly(source, dest, config.PublicizeMembers, true, config.PublicizeType);
                     }

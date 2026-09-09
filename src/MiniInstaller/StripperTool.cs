@@ -84,6 +84,7 @@ namespace Breach.MiniInstaller
             {
                 bool methodChanged = false;
 
+                // TODO: skip members which are inherited from a parent class in another assembly
                 if (members && !ShouldSkip(method))
                 {
                     methodChanged = true;

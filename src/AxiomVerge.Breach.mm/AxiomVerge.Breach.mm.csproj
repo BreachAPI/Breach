@@ -6,6 +6,7 @@
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>OuterBeyond</RootNamespace>
+    <LangVersion>14</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>

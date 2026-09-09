@@ -7,35 +7,39 @@ namespace Breach.MiniInstaller
     {
         public static bool Uninstall(DirectoryInfo folder, bool partial = false)
         {
-            LoadMonoMod();
             Directory.SetCurrentDirectory(folder.FullName);
             if (!partial) Log($"Starting Breach uninstallation in '{folder.FullName}'");
 
-            SetPaths(folder);
+            Paths.SetPaths(folder);
 
             try
             {
-                if (!File.Exists(backupExe))
+                if (!Tools.IsModded(Paths.vanillaExe))
                 {
                     Log("Breach is already not installed.");
+                    if (!File.Exists(Paths.backupExe)) {
+                        Log("No backup to restore, aborting.");
+                        return false;
+                    }
                 }
 
                 Log($"Removing modded files...");
-                if (File.Exists(vanillaExe)) File.Delete(vanillaExe);
-                if (File.Exists(vanillaMdb)) File.Delete(vanillaMdb);
-                if (File.Exists(vanillaPdb)) File.Delete(vanillaPdb);
-                if (File.Exists(hooksDll)) File.Delete(hooksDll);
-                if (File.Exists(strippedExe)) File.Delete(strippedExe);
-                if (File.Exists(pubbedExe)) File.Delete(pubbedExe);
+                if (File.Exists(Paths.vanillaExe)) File.Delete(Paths.vanillaExe);
+                if (File.Exists(Paths.vanillaMdb)) File.Delete(Paths.vanillaMdb);
+                if (File.Exists(Paths.vanillaPdb)) File.Delete(Paths.vanillaPdb);
+                if (File.Exists(Paths.hooksDll)) File.Delete(Paths.hooksDll);
+                if (Directory.Exists(Paths.stripDirectory)) Directory.Delete(Paths.stripDirectory, true);
 
                 if (!partial)
                 {
-                    foreach (var uninstallerFile in uninstallerFiles)
+                    if (Directory.Exists(Paths.backupDirectory)) Directory.Delete(Paths.backupDirectory, true);
+
+                    foreach (var uninstallerFile in Paths.uninstallerFiles)
                         if (File.Exists(uninstallerFile)) File.Delete(uninstallerFile);
                 }
 
-                Log($"Restoring original exe: '{backupExe}' -> '{vanillaExe}'");
-                File.Move(backupExe, vanillaExe);
+                Log($"Restoring original exe: '{Paths.backupExe}' -> '{Paths.vanillaExe}'");
+                File.Move(Paths.backupExe, Paths.vanillaExe);
 
                 Log("Uninstallation completed successfully. Mods folder has not been deleted.");
 

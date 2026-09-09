@@ -7,29 +7,36 @@ namespace Breach.MiniInstaller
     {
         public static void Log(string message)
         {
+            // TODO: produce an install.log file
             Console.WriteLine($"[Breach.MiniInstaller] {message}");
         }
 
         public static void Main(string[] args)
         {
+            Log("---- Starting Installer ----");
+
             if (args.Length == 0)
             {
                 Log("No arguments provided. Pass 'install', 'reinstall', or 'uninstall' along with the game's folder to perform the corresponding operation.");
                 return;
             }
 
+            // TODO: allow path of the AV executable to be passed, instead of install folder
             var dir = new DirectoryInfo(args[0]);
-            if (dir.Exists)
+            if (args.Length == 1 && dir.Exists)
             {
                 Install(dir);
                 return;
             }
+
+            // TODO: allow for passing of 'force' as argument
 
             if (args.Length == 1)
             {
                 Log("Provide the game's folder as the second argument");
             }
 
+            // TODO: allow omission of install folder, if installer is run from vanilla install folder
             dir = new DirectoryInfo(args[1]);
 
             switch (args[0].ToLowerInvariant())
