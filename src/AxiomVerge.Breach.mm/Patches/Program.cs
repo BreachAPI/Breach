@@ -3,38 +3,60 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using Breach;
 
 namespace OuterBeyond
 {
-    internal static class patch_Program
-    {
+    internal static class patch_Program {
         extern static void orig_Main(string[] args);
 
-        internal static void Main(string[] args)
-        {
+        private static readonly string _runDir = Path.GetDirectoryName(typeof(Program).Assembly.Location);
+
+        internal static void Main(string[] args) {
             // TODO: Smarter error handling
             AppDomain.CurrentDomain.UnhandledException += (_, e) => HandleException((Exception)e.ExceptionObject);
 
-            try
-            {
-                patch_THDebug._Initialize();
-                Loader.Load();
+            // Make sure Breach and its libraries can get resolved
+            AppDomain.CurrentDomain.AssemblyResolve += ResolveBreachAssembly;
 
-                // Setup steam_appid.txt (Steam seems to look in the working directory)
-                Directory.SetCurrentDirectory(new FileInfo(typeof(THGame).Assembly.Location).Directory.FullName);
-                File.WriteAllText("steam_appid.txt", "332200");
-
-                orig_Main(args);
+            try {
+                MainBreach(args);
             }
-            catch (Exception e)
-            {
+            catch (Exception e) {
                 HandleException(e);
             }
         }
 
-        private static void HandleException(Exception e)
-        {
+        private static Assembly ResolveBreachAssembly(object sender, ResolveEventArgs resolveArgs) {
+            var assemblyName = new AssemblyName(resolveArgs.Name);
+            var targetPath = Path.Combine(_runDir, "Breach", $"{assemblyName.Name}.dll");
+            if (!File.Exists(targetPath)) return null;
+
+            Console.WriteLine($"Attempting to load assembly '{resolveArgs.Name}' from '{targetPath}'");
+            return Assembly.LoadFrom(targetPath);
+        }
+
+        // We want to place Breach and all of its dependencies
+        // in a subfolder, but the default assembly resolver
+        // can't find it there.
+        // So we need to keep any reference to Breach out of
+        // our entrypoint, in order to have time to register a
+        // resolver before dotnet starts looking for the assembly.
+        [MethodImpl(MethodImplOptions.NoInlining)]
+        private static void MainBreach(string[] args) {
+            patch_THDebug._Initialize();
+            Loader.Load();
+
+            // Setup steam_appid.txt (Steam seems to look in the working directory)
+            Directory.SetCurrentDirectory(_runDir);
+            File.WriteAllText("steam_appid.txt", "332200");
+
+            orig_Main(args);
+        }
+
+        private static void HandleException(Exception e) {
             Console.WriteLine(e);
             try
             {

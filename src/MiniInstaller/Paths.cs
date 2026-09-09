@@ -1,53 +1,27 @@
+using System;
 using System.IO;
-using System.Reflection;
 
 namespace Breach.MiniInstaller
 {
-    public static partial class Program
+    public static class Paths
     {
-        private static MethodInfo patcher;
-        private static MethodInfo hookgen;
+        public static string installDirectory { get; private set; }
+        public static string vanillaExe { get; private set; }
+        public static string vanillaMdb { get; private set; }
+        public static string vanillaPdb { get; private set; }
+        public static string backupExe { get; private set; }
+        public static string strippedExe { get; private set; }
+        public static string pubbedExe { get; private set; }
+        public static string moddedExe { get; private set; }
+        public static string moddedPdb { get; private set; }
+        public static string moddedMdb { get; private set; }
+        public static string hooksDll { get; private set; }
+        public static string backupDirectory { get; private set; }
+        public static string modsDirectory { get; private set; }
+        public static string breachDirectory { get; private set; }
+        public static string stripDirectory { get; private set; }
+        public static string tempDirectory { get; private set; }
 
-        /// <summary>
-        /// Loads the patcher and hook generator assemblies
-        /// </summary>
-        public static void LoadMonoMod()
-        {
-            // God bless
-            // TODO: Assembly and reflection error handling
-
-            var currentFolder = new FileInfo(Assembly.GetExecutingAssembly().Location).Directory;
-
-            if (patcher is null)
-            {
-                var patcherExe = Path.Combine(currentFolder.FullName, "MonoMod.exe");
-                // TODO: Upgrade to MonoMod.Patcher (v25 I believe)
-                var patcherDll = Path.Combine(currentFolder.FullName, "MonoMod.dll");
-                var patcherContents = File.Exists(patcherExe) ? File.ReadAllBytes(patcherExe) : File.ReadAllBytes(patcherDll);
-                patcher = Assembly.Load(patcherContents).GetType("MonoMod.Program").GetMethod("Main");
-            }
-
-            if (hookgen is null)
-            {
-                var hookgenExe = Path.Combine(currentFolder.FullName, "MonoMod.RuntimeDetour.HookGen.exe");
-                var hookgenDll = Path.Combine(currentFolder.FullName, "MonoMod.RuntimeDetour.HookGen.dll");
-                var hookgenContents = File.Exists(hookgenExe) ? File.ReadAllBytes(hookgenExe) : File.ReadAllBytes(hookgenDll);
-                hookgen = Assembly.Load(hookgenContents).GetType("MonoMod.RuntimeDetour.HookGen.Program").GetMethod("Main", BindingFlags.NonPublic | BindingFlags.Static);
-            }
-        }
-
-        private static string vanillaExe;
-        private static string vanillaMdb;
-        private static string vanillaPdb;
-        private static string backupExe;
-        private static string strippedExe;
-        private static string pubbedExe;
-        private static string moddedExe;
-        private static string moddedPdb;
-        private static string moddedMdb;
-        private static string hooksDll;
-        private static string modsDirectory;
-        private static string stripDirectory;
         private static readonly string[] _uninstallerFiles = new string[]
         {
             "AxiomVerge.Breach.mm.dll",
@@ -63,28 +37,94 @@ namespace Breach.MiniInstaller
             "NuGet.Versioning.dll",
             "LogAppender.Breach.xml",
         };
-        private static string[] uninstallerFiles;
+        public static string[] uninstallerFiles { get; private set; }
 
-        public static void SetPaths(DirectoryInfo folder)
-        {
-            vanillaExe = Path.Combine(folder.FullName, "AxiomVerge.exe");
-            vanillaPdb = Path.Combine(folder.FullName, "AxiomVerge.exe.pdb");
-            vanillaMdb = Path.Combine(folder.FullName, "AxiomVerge.exe.mdb");
-            backupExe = Path.Combine(folder.FullName, "orig_AxiomVerge.exe");
-            strippedExe = Path.Combine(folder.FullName, "strip_AxiomVerge.exe");
-            pubbedExe = Path.Combine(folder.FullName, "pub_AxiomVerge.exe");
-            moddedExe = Path.Combine(folder.FullName, "MONOMODDED_AxiomVerge.exe");
-            moddedPdb = Path.Combine(folder.FullName, "MONOMODDED_AxiomVerge.exe.pdb");
-            moddedMdb = Path.Combine(folder.FullName, "MONOMODDED_AxiomVerge.exe.mdb");
-            hooksDll = Path.Combine(folder.FullName, "MMHOOK_AxiomVerge.dll");
-            modsDirectory = Path.Combine(folder.FullName, "Mods");
-            stripDirectory = Path.Combine(folder.FullName, "libs");
+        public static void SetPaths(DirectoryInfo folder) {
+            var folderPath = folder.FullName;
+
+            installDirectory = folderPath;
+            backupDirectory = Path.Combine(folderPath, "Orig");
+            modsDirectory = Path.Combine(folderPath, "Mods");
+            breachDirectory = Path.Combine(folderPath, "Breach");
+            stripDirectory = Path.Combine(breachDirectory, "Refs");
+            tempDirectory = Path.Combine(breachDirectory, "Temp");
+            vanillaExe = Path.Combine(folderPath, "AxiomVerge.exe");
+            vanillaPdb = Path.Combine(folderPath, "AxiomVerge.exe.pdb");
+            vanillaMdb = Path.Combine(folderPath, "AxiomVerge.exe.mdb");
+            backupExe = Path.Combine(backupDirectory, "AxiomVerge.exe");
+            strippedExe = Path.Combine(stripDirectory, "strip_AxiomVerge.exe");
+            pubbedExe = Path.Combine(stripDirectory, "pub_AxiomVerge.exe");
+            moddedExe = Path.Combine(folderPath, "MONOMODDED_AxiomVerge.exe");
+            moddedPdb = Path.Combine(folderPath, "MONOMODDED_AxiomVerge.exe.pdb");
+            moddedMdb = Path.Combine(folderPath, "MONOMODDED_AxiomVerge.exe.mdb");
+            hooksDll = Path.Combine(folderPath, "MMHOOK_AxiomVerge.dll");
 
             uninstallerFiles = new string[_uninstallerFiles.Length];
             for (int i = 0; i < _uninstallerFiles.Length; i++)
             {
-                uninstallerFiles[i] = Path.Combine(folder.FullName, _uninstallerFiles[i]);
+                uninstallerFiles[i] = Path.Combine(folderPath, _uninstallerFiles[i]);
             }
+        }
+
+        public static bool IsInDirOrSubdir(string folder, string path) {
+            var absoluteFolder = Path.GetFullPath(folder);
+            absoluteFolder = AppendDirectorySeparatorChar(absoluteFolder);
+
+            var absolutePath = Path.GetFullPath(path);
+            return
+                absolutePath.Length > absoluteFolder.Length &&
+                absolutePath.StartsWith(absoluteFolder, StringComparison.InvariantCulture);
+        }
+
+        /// <summary>
+        /// Creates a relative path from one file or folder to another.
+        /// </summary>
+        /// <param name="fromPath">Contains the directory that defines the start of the relative path.</param>
+        /// <param name="toPath">Contains the path that defines the endpoint of the relative path.</param>
+        /// <returns>The relative path from the start directory to the end path.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="fromPath"/> or <paramref name="toPath"/> is <c>null</c>.</exception>
+        /// <exception cref="UriFormatException"></exception>
+        /// <exception cref="InvalidOperationException"></exception>
+        public static string GetRelativePath(string fromPath, string toPath)
+        {
+            // TODO: replace with call to Path.GetRelativePath(), when not targeting .Net Framework
+            if (string.IsNullOrEmpty(fromPath))
+            {
+                throw new ArgumentNullException(nameof(fromPath));
+            }
+
+            if (string.IsNullOrEmpty(toPath))
+            {
+                throw new ArgumentNullException(nameof(toPath));
+            }
+
+            Uri fromUri = new Uri(AppendDirectorySeparatorChar(fromPath));
+            Uri toUri = new Uri(toPath);
+
+            if (fromUri.Scheme != toUri.Scheme)
+            {
+                return toPath;
+            }
+
+            Uri relativeUri = fromUri.MakeRelativeUri(toUri);
+            string relativePath = Uri.UnescapeDataString(relativeUri.ToString());
+
+            if (string.Equals(toUri.Scheme, Uri.UriSchemeFile, StringComparison.OrdinalIgnoreCase))
+            {
+                relativePath = relativePath.Replace(Path.AltDirectorySeparatorChar, Path.DirectorySeparatorChar);
+            }
+
+            return relativePath;
+        }
+
+        public static string AppendDirectorySeparatorChar(string path)
+        {
+            if (!path.EndsWith(Path.DirectorySeparatorChar.ToString()))
+            {
+                return path + Path.DirectorySeparatorChar;
+            }
+
+            return path;
         }
     }
 }
