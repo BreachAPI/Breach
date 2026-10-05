@@ -53,13 +53,16 @@ namespace Breach.MiniInstaller {
             }
 
             try {
+                Directory.CreateDirectory(Paths.backupDirectory);
+
                 var dest = Path.Combine(Paths.backupDirectory, rel);
                 if (force && File.Exists(dest)) {
                     File.Delete(dest);
                 }
 
-                File.Move(file, dest);
-                Program.Log($"Backing up file: '{file}' -> '{dest}'");
+                File.Copy(file, dest);
+                Program.Log($"Backed up file: '{file}' -> '{dest}'");
+                return Result.Moved;
             }
             catch (IOException) {
                 Program.Log($"Could not back up './{rel}': backup with that name already exists!");
@@ -69,8 +72,6 @@ namespace Breach.MiniInstaller {
                 Program.Log($"Could not back up './{rel}': error - {e.Message}");
                 return Result.Error;
             }
-
-            return Result.Moved;
         }
 
         public static void Restore(string file) {

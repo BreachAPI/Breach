@@ -13,4 +13,12 @@
     <PackageReference Condition="$(TargetFramework)==net462" Include="System.ValueTuple" Version="4.6.2" />
   </ItemGroup>
 
+  <ItemGroup>
+    <ProjectReference Include="..\AxiomVerge.Breach.mm\AxiomVerge.Breach.mm.csproj">
+      <Private>False</Private>
+      <ReferenceOutputAssembly>False</ReferenceOutputAssembly>
+      <CopyLocalSatelliteAssemblies>False</CopyLocalSatelliteAssemblies>
+    </ProjectReference>
+  </ItemGroup>
+
 </Project>

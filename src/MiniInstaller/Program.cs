@@ -15,6 +15,9 @@ namespace Breach.MiniInstaller
         {
             Log("---- Starting Installer ----");
 
+            var selfHash = Tools.HashFile(typeof(Program).Assembly.Location);
+            Log($"Installer Hash: {selfHash}");
+
             if (args.Length == 0)
             {
                 Log("No arguments provided. Pass 'install', 'reinstall', or 'uninstall' along with the game's folder to perform the corresponding operation.");

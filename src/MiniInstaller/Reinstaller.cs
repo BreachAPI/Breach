@@ -7,7 +7,6 @@ namespace Breach.MiniInstaller
     {
         public static bool Reinstall(DirectoryInfo folder)
         {
-            Tools.LoadMonoMod();
             Directory.SetCurrentDirectory(folder.FullName);
             Log($"Starting Breach reinstallation in '{folder.FullName}'");
 

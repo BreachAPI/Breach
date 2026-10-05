@@ -18,7 +18,10 @@ namespace Breach.MiniInstaller
         public static string hooksDll { get; private set; }
         public static string backupDirectory { get; private set; }
         public static string modsDirectory { get; private set; }
+        public static string breachDirectory { get; private set; }
         public static string stripDirectory { get; private set; }
+        public static string tempDirectory { get; private set; }
+
         private static readonly string[] _uninstallerFiles = new string[]
         {
             "AxiomVerge.Breach.mm.dll",
@@ -42,7 +45,9 @@ namespace Breach.MiniInstaller
             installDirectory = folderPath;
             backupDirectory = Path.Combine(folderPath, "Orig");
             modsDirectory = Path.Combine(folderPath, "Mods");
-            stripDirectory = Path.Combine(folderPath, "Refs");
+            breachDirectory = Path.Combine(folderPath, "Breach");
+            stripDirectory = Path.Combine(breachDirectory, "Refs");
+            tempDirectory = Path.Combine(breachDirectory, "Temp");
             vanillaExe = Path.Combine(folderPath, "AxiomVerge.exe");
             vanillaPdb = Path.Combine(folderPath, "AxiomVerge.exe.pdb");
             vanillaMdb = Path.Combine(folderPath, "AxiomVerge.exe.mdb");
@@ -70,7 +75,7 @@ namespace Breach.MiniInstaller
                 absolutePath.Length > absoluteFolder.Length &&
                 absolutePath.StartsWith(absoluteFolder, StringComparison.InvariantCulture);
         }
-        
+
         /// <summary>
         /// Creates a relative path from one file or folder to another.
         /// </summary>
