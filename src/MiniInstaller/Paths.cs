@@ -19,6 +19,8 @@ namespace Breach.MiniInstaller
         public static string backupDirectory { get; private set; }
         public static string modsDirectory { get; private set; }
         public static string breachDirectory { get; private set; }
+        public static string binDirectory { get; private set; }
+        public static string patchDirectory { get; private set; }
         public static string stripDirectory { get; private set; }
         public static string tempDirectory { get; private set; }
 
@@ -46,6 +48,8 @@ namespace Breach.MiniInstaller
             backupDirectory = Path.Combine(folderPath, "Orig");
             modsDirectory = Path.Combine(folderPath, "Mods");
             breachDirectory = Path.Combine(folderPath, "Breach");
+            binDirectory = Path.Combine(breachDirectory, "Bin");
+            patchDirectory = Path.Combine(breachDirectory, "Patch");
             stripDirectory = Path.Combine(breachDirectory, "Refs");
             tempDirectory = Path.Combine(breachDirectory, "Temp");
             vanillaExe = Path.Combine(folderPath, "AxiomVerge.exe");

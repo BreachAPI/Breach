@@ -17,7 +17,7 @@ namespace Breach.MiniInstaller {
             foreach (var file in files) {
                 var fullPath = file;
                 if (!Path.IsPathRooted(file)) {
-                    fullPath = Path.Combine(Paths.installDirectory, file);
+                    fullPath = Path.Combine(Paths.installDirectory, file!);
                 }
 
                 if (BackUp(fullPath, force) is not (Result.Moved or Result.NotFound)) return false;
@@ -54,19 +54,31 @@ namespace Breach.MiniInstaller {
 
             try {
                 Directory.CreateDirectory(Paths.backupDirectory);
+                var hashSrc = Tools.HashFile(file);
 
                 var dest = Path.Combine(Paths.backupDirectory, rel);
-                if (force && File.Exists(dest)) {
-                    File.Delete(dest);
+                if (File.Exists(dest)) {
+                    if (force) {
+                        Program.Log($"Overwriting backup './{rel}'");
+                        File.Delete(dest);
+                    }
+                    else {
+                        var hashDest = Tools.HashFile(dest);
+                        if (hashDest == hashSrc) {
+                            Program.Log($"File already backed up: './{rel}' # {hashDest}");
+                            return Result.Moved;
+                        }
+
+                        Program.Log($"Different backup already exists: './{rel}'");
+                        Program.Log($"Source '{file}' # {hashSrc}");
+                        Program.Log($"Backup '{dest}' # {hashDest}");
+                        return Result.AlreadyExists;
+                    }
                 }
 
                 File.Copy(file, dest);
-                Program.Log($"Backed up file: '{file}' -> '{dest}'");
+                Program.Log($"Backed up file: './{rel}' # {hashSrc}");
                 return Result.Moved;
-            }
-            catch (IOException) {
-                Program.Log($"Could not back up './{rel}': backup with that name already exists!");
-                return Result.AlreadyExists;
             }
             catch (Exception e) {
                 Program.Log($"Could not back up './{rel}': error - {e.Message}");
@@ -77,9 +89,8 @@ namespace Breach.MiniInstaller {
         public static void Restore(string file) {
             var rel = Paths.GetRelativePath(Paths.backupDirectory, file);
             var dest = Path.Combine(Paths.installDirectory, rel);
-            Program.Log($"Restoring file: '{file}' -> '{dest}'");
-            if (File.Exists(dest)) File.Delete(dest);
-            File.Move(file, dest);
+            Program.Log($"Restoring file: './{rel}'");
+            File.Copy(file, dest, overwrite: true);
         }
     }
 }
