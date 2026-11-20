@@ -37,13 +37,18 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\API\Breach.API.csproj" />
+    <ProjectReference Include="..\API\Breach.API.csproj">
+      <Private>false</Private>
+      <ExcludeAssets>runtime</ExcludeAssets>
+      <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
+    </ProjectReference>
   </ItemGroup>
 
   <ItemGroup>
     <!-- Keep the same as API assembly -->
     <PackageReference Include="MonoMod" Version="22.7.31.1">
-      <ExcludeAssets>none</ExcludeAssets>
+      <ExcludeAssets>runtime</ExcludeAssets>
+      <Private>false</Private>
     </PackageReference>
     <PackageReference Include="MonoMod.RuntimeDetour" Version="22.7.31.1">
       <ExcludeAssets>none</ExcludeAssets>
