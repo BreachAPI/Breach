@@ -4,6 +4,7 @@ using System.Collections.Immutable;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using Newtonsoft.Json;
 using Breach.Tools;
 
 namespace Breach
@@ -113,8 +114,11 @@ namespace Breach
                 var metadataFile = new FileInfo(Path.Combine(modDir, MOD_META_FILE_NAME));
                 if (!metadataFile.Exists) continue;
 
+                BreachModMetadata metadata;
+                if (!ParseMetadata(metadataFile, out metadata)) continue;
+
                 list.Add(new BreachModHandle {
-                    Metadata = ParseMetadata(metadataFile),
+                    Metadata = metadata,
                     Path = modDir
                 });
             }
@@ -122,9 +126,19 @@ namespace Breach
             return list;
         }
 
-        public static BreachModMetadata ParseMetadata(FileInfo metadataFile) {
-            // TODO: load metadata json
-            return new BreachModMetadata();
+        private static bool ParseMetadata(FileInfo metadataFile, out BreachModMetadata parsedMetadata)
+        {
+            try
+            {
+                parsedMetadata = JsonConvert.DeserializeObject<BreachModMetadata>(File.ReadAllText(metadataFile.FullName));
+                return parsedMetadata != null;
+            }
+            catch
+            {
+                // TODO: log error
+                parsedMetadata = null;
+                return false;
+            }
         }
 
         private static void VerifyMetadata(List<BreachModHandle> modList) {

@@ -38,6 +38,10 @@
       <HintPath>..\..\libs\log4net.dll</HintPath>
       <Private>false</Private>
     </Reference>
+    <Reference Include="Newtonsoft.Json">
+      <HintPath>..\..\libs\Newtonsoft.Json.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
     <Reference Include="MMHOOK_AxiomVerge">
       <HintPath>..\..\libs\MMHOOK_AxiomVerge.dll</HintPath>
       <Private>false</Private>
