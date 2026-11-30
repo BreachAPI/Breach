@@ -75,7 +75,7 @@ namespace Breach
         /// Override to run logic after the game is fully initialized.
         /// <br/>
         /// The post-initialization step happens <b>after</b>
-        /// the game has been initialized,
+        /// the game has been initialized, including content loading,
         /// but <b>before</b> the core game loop is started.
         /// <br/>
         /// Mods are initialized in load order, a mod is always
@@ -92,7 +92,6 @@ namespace Breach
         /// </summary>
         public virtual void Deinitialize()
         {
-            // TODO: make sure this is actually called
         }
 
         /// <summary>
@@ -100,7 +99,6 @@ namespace Breach
         /// </summary>
         public virtual void LoadContent()
         {
-            // TODO: make sure this is actually called
         }
 
         /// <summary>
@@ -108,7 +106,6 @@ namespace Breach
         /// </summary>
         public virtual void UnloadContent()
         {
-            // TODO: make sure this is actually called
         }
     }
 

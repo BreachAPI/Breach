@@ -72,11 +72,37 @@ namespace Breach
             InitializeMods(loadedModules);
         }
 
+        public static void Unload()
+        {
+            // TODO: Do other unload thingies?
+            for (int i = Modules.Length - 1; i >= 0; i--)
+            {
+                Modules[i].Deinitialize();
+            }
+        }
+
         public static void PostLoad() {
-            // TODO: auto-load modded resources
             foreach (var module in Modules) {
                 // TODO: catch exeptions thrown by mods, and put those mods on the naughty list
                 module.PostInitialize();
+            }
+        }
+
+        public static void LoadContent()
+        {
+            // TODO: auto-load modded resources
+            foreach (var module in Modules)
+            {
+                module.LoadContent();
+            }
+        }
+
+        public static void UnloadContent()
+        {
+            // TODO: don't forge to unload auto loaded modded resources
+            for (int i = Modules.Length - 1; i >= 0; i--)
+            {
+                Modules[i].UnloadContent();
             }
         }
 
