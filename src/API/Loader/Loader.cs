@@ -40,7 +40,7 @@ namespace Breach
             if (requestingDir is null) return null;
 
             var assemblyName = new AssemblyName(e.Name);
-            var targetPath = Path.Combine(requestingDir.FullName, assemblyName + ".dll");
+            var targetPath = Path.Combine(requestingDir.FullName, assemblyName.Name + ".dll");
 
             if (!File.Exists(targetPath))
             {
