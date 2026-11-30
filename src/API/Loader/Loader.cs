@@ -133,6 +133,32 @@ namespace Breach
             }
         }
 
+        private static bool VerifyModuleType(Type moduleType)
+        {
+            // TODO: Log messages
+            if (!moduleType.IsClass || !typeof(BreachModule).IsAssignableFrom(moduleType))
+            {
+                return false;
+            }
+
+            if (moduleType.IsAbstract)
+            {
+                return false;
+            }
+
+            if (moduleType.ContainsGenericParameters)
+            {
+                return false;
+            }
+
+            if (moduleType.GetConstructor(Type.EmptyTypes) is null)
+            {
+                return false;
+            }
+
+            return true;
+        }
+
         private static List<BreachModHandle> OrderModsByDependencies(List<BreachModHandle> modList) {
             // TODO: implement optional dependencies, which affect sort order but don't prevent loading if missing
             var loadOrder = new List<BreachModHandle>();
@@ -189,15 +215,14 @@ namespace Breach
                     {
                         foreach (var type in module.GetTypes())
                         {
-                            // Skip types that do not derive from BreachModule
-                            if (!typeof(BreachModule).IsAssignableFrom(type)) continue;
+                            // Skip bad types
+                            if (!VerifyModuleType(type)) continue;
+
                             // Skip types that are not marked with the [AutoLoad] attribute
-                            var attr = type.GetCustomAttribute<AutoLoadAttribute>();
-                            if (attr is null) continue;
+                            if (type.GetCustomAttribute<AutoLoadAttribute>() is null) continue;
 
                             // Instantiate BreachModule
                             var instance = (BreachModule)Activator.CreateInstance(type);
-                            instance.Logger = Log.GetModLogger(attr.LoggerName ?? file, attr.HasOwnLogFile);
                             moduleList.Add(instance);
                         }
                     }
@@ -208,10 +233,15 @@ namespace Breach
                 // newly registered modules to the end of the list as we go.
                 for (int i = 0; i < moduleList.Count; i++) {
                     var module = moduleList[i];
+
+                    // Give each module a default logger
+                    var attr = module.GetType().GetCustomAttribute<ModuleInfoAttribute>();
+                    module.Logger = Log.GetModLogger(attr?.LoggerName ?? module.GetType().FullName, attr?.HasOwnLogFile ?? false);
+
                     // TODO: add some kind of check that prevents the same module from being registered twice
-                    // TODO: catch exeptions thrown by mods, and put those mods on the naughty list
-                    var register = module.RegisterModules(loadOrder);
-                    moduleList.AddRange(register);
+                    // TODO: catch exeptions thrown by mods, and put those mods on the naughty list <-- :rofl:
+                    var toRegister = module.RegisterModules(loadOrder);
+                    if (toRegister != null) moduleList.AddRange(toRegister);
                 }
 
                 loadedModList.Add(new() {

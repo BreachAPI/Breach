@@ -12,6 +12,14 @@ namespace Breach
     [AttributeUsage(AttributeTargets.Class)]
     public class AutoLoadAttribute : Attribute
     {
+    }
+
+    /// <summary>
+    /// Provides per-module metadata
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class ModuleInfoAttribute : Attribute
+    {
         public bool HasOwnLogFile { get; set; } = false;
         public string LoggerName { get; set; } = null;
     }
@@ -21,6 +29,11 @@ namespace Breach
     /// </summary>
     public abstract class BreachModule
     {
+        /// <summary>
+        /// log4net logger instance. Use for logging.
+        /// <br/>
+        /// All modules get a logger assigned automatically by Breach.
+        /// </summary>
         public ILog Logger { get; internal set; }
 
         /// <summary>
