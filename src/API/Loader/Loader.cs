@@ -109,8 +109,7 @@ namespace Breach
                     hasIdConflicts = true;
                     // TODO: Log mod conflict (including file paths)
                 }
-
-                knownIds.Add(modHandle.Metadata.Id, modHandle);
+                else knownIds.Add(modHandle.Metadata.Id, modHandle);
             }
 
             if (hasIdConflicts) {
