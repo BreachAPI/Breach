@@ -31,7 +31,7 @@ namespace Breach.MiniInstaller
             try {
                 var success = DoInstall(folder, force);
 
-                if (success){
+                if (success) {
                     Log("Installation completed successfully.");
                     Log("To install any mods, simply place them in the Mods folder.");
                 }
