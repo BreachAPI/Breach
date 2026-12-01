@@ -15,7 +15,7 @@ namespace Breach.MiniInstaller
                 bool success;
 
                 // Check if already installed
-                if (!Tools.IsModded(Paths.vanillaExe))
+                if (!Tools.IsModded(Paths.GameExe))
                 {
                     Log("Breach is not installed, performing fresh install...");
                     success = DoInstall(folder, force: false);

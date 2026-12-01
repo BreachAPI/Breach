@@ -5,69 +5,158 @@ namespace Breach.MiniInstaller
 {
     public static class Paths
     {
-        public static string installDirectory { get; private set; }
-        public static string vanillaExe { get; private set; }
-        public static string vanillaMdb { get; private set; }
-        public static string vanillaPdb { get; private set; }
-        public static string backupExe { get; private set; }
-        public static string strippedExe { get; private set; }
-        public static string pubbedExe { get; private set; }
-        public static string moddedExe { get; private set; }
-        public static string moddedPdb { get; private set; }
-        public static string moddedMdb { get; private set; }
-        public static string hooksDll { get; private set; }
-        public static string backupDirectory { get; private set; }
-        public static string modsDirectory { get; private set; }
-        public static string breachDirectory { get; private set; }
-        public static string binDirectory { get; private set; }
-        public static string patchDirectory { get; private set; }
-        public static string stripDirectory { get; private set; }
-        public static string tempDirectory { get; private set; }
+        /// <summary>
+        /// Path to the root directory containing the game
+        /// </summary>
+        public static string GameDirectory { get; private set; }
 
-        private static readonly string[] _uninstallerFiles = new string[]
+        /// <summary>
+        /// Path to the game executable launched by the platform, be it modded or vanilla
+        /// <br/>
+        /// AxiomVerge.exe
+        /// </summary>
+        public static string GameExe { get; private set; }
+
+        /// <summary>
+        /// Path to the directory containing the vanilla game files backup
+        /// <br/>
+        /// Orig/
+        /// </summary>
+        public static string BackupDirectory { get; private set; }
+
+        /// <summary>
+        /// Path to the backup of the vanilla game executable
+        /// <br/>
+        /// Orig/AxiomVerge.exe
+        /// </summary>
+        public static string BackupExe { get; private set; }
+
+        /// <summary>
+        /// Path to the directory containing installed mods
+        /// <br/>
+        /// Mods/
+        /// </summary>
+        public static string ModsDirectory { get; private set; }
+
+        /// <summary>
+        /// Path to the directory containing all Breach program files
+        /// <br/>
+        /// Breach/
+        /// </summary>
+        public static string BreachDirectory { get; private set; }
+
+        /// <summary>
+        /// Path to the directory containing the canonical modded game
+        /// <br/>
+        /// Breach/Bin/
+        /// </summary>
+        public static string BinDirectory { get; private set; }
+
+        /// <summary>
+        /// Path to the canonical modded game executable, copied to the game root
+        /// <br/>
+        /// Breach/Bin/AxiomVerge.exe
+        /// </summary>
+        public static string ModdedExe { get; private set; }
+
+        /// <summary>
+        /// Path to the directory containing Breach's runtime files, loaded by the modded game
+        /// <br/>
+        /// Breach/Lib/
+        /// </summary>
+        public static string LibDirectory { get; private set; }
+
+        /// <summary>
+        /// Path to the directory containing the installer and its dependencies
+        /// <br/>
+        /// Breach/Install/
+        /// </summary>
+        public static string InstallerDirectory { get; private set; }
+
+        /// <summary>
+        /// Path to the directory containing the patch assemblies applied to the game
+        /// <br/>
+        /// Breach/Patch/
+        /// </summary>
+        /// <remarks>
+        /// No dependencies, only patches here.
+        /// <br/>
+        /// Dependencies must be resolvable at runtime, so they live in a resolvable folder,
+        /// like <see cref="LibDirectory"/>, which MonoMod will resolve correctly at patch time.
+        /// </remarks>
+        public static string PatchDirectory { get; private set; }
+
+        /// <summary>
+        /// Path to the directory containing the reference assemblies for mod development
+        /// <br/>
+        /// Breach/Refs/
+        /// </summary>
+        public static string StripDirectory { get; private set; }
+
+        /// <summary>
+        /// Path to the stripped and publicized game executable, for compiling against
+        /// <br/>
+        /// Breach/Refs/strip_AxiomVerge.exe
+        /// </summary>
+        public static string StrippedExe { get; private set; }
+
+        /// <summary>
+        /// Path to the publicized game executable, used as the patch input
+        /// <br/>
+        /// Breach/Refs/pub_AxiomVerge.exe
+        /// </summary>
+        public static string PubbedExe { get; private set; }
+
+        /// <summary>
+        /// Path to the generated hooks assembly
+        /// <br/>
+        /// Breach/Refs/AxiomVerge.Hooks.dll
+        /// </summary>
+        public static string HooksDll { get; private set; }
+
+        /// <summary>
+        /// Path to the generated hooks assembly, in libs
+        /// <br/>
+        /// Breach/Lib/AxiomVerge.Hooks.dll
+        /// </summary>
+        public static string HooksDllLibs { get; private set; }
+
+        /// <summary>
+        /// Path to the installer's work directory, deleted after each run
+        /// <br/>
+        /// Breach/Temp/
+        /// </summary>
+        public static string TempDirectory { get; private set; }
+        /// <summary>
+        /// Path to the game's executable within the installer's work directory
+        /// <br/>
+        /// Breach/Temp/AxiomVerge.exe
+        /// </summary>
+        public static string TempExe { get; private set; }
+
+        public static void SetPaths(DirectoryInfo folder)
         {
-            "AxiomVerge.Breach.mm.dll",
-            "AxiomVerge.Breach.mm.pdb",
-            "Breach.API.dll",
-            "Breach.API.pdb",
-            "MonoMod.RuntimeDetour.dll",
-            "MonoMod.Utils.dll",
-            "Mono.Cecil.Rocks.dll",
-            "Mono.Cecil.Pdb.dll",
-            "Mono.Cecil.Mdb.dll",
-            "Mono.Cecil.dll",
-            "NuGet.Versioning.dll",
-            "LogAppender.Breach.xml",
-        };
-        public static string[] uninstallerFiles { get; private set; }
-
-        public static void SetPaths(DirectoryInfo folder) {
             var folderPath = folder.FullName;
 
-            installDirectory = folderPath;
-            backupDirectory = Path.Combine(folderPath, "Orig");
-            modsDirectory = Path.Combine(folderPath, "Mods");
-            breachDirectory = Path.Combine(folderPath, "Breach");
-            binDirectory = Path.Combine(breachDirectory, "Bin");
-            patchDirectory = Path.Combine(breachDirectory, "Patch");
-            stripDirectory = Path.Combine(breachDirectory, "Refs");
-            tempDirectory = Path.Combine(breachDirectory, "Temp");
-            vanillaExe = Path.Combine(folderPath, "AxiomVerge.exe");
-            vanillaPdb = Path.Combine(folderPath, "AxiomVerge.exe.pdb");
-            vanillaMdb = Path.Combine(folderPath, "AxiomVerge.exe.mdb");
-            backupExe = Path.Combine(backupDirectory, "AxiomVerge.exe");
-            strippedExe = Path.Combine(stripDirectory, "strip_AxiomVerge.exe");
-            pubbedExe = Path.Combine(stripDirectory, "pub_AxiomVerge.exe");
-            moddedExe = Path.Combine(folderPath, "MONOMODDED_AxiomVerge.exe");
-            moddedPdb = Path.Combine(folderPath, "MONOMODDED_AxiomVerge.exe.pdb");
-            moddedMdb = Path.Combine(folderPath, "MONOMODDED_AxiomVerge.exe.mdb");
-            hooksDll = Path.Combine(folderPath, "MMHOOK_AxiomVerge.dll");
+            GameDirectory = folderPath;
+            GameExe = Path.Combine(GameDirectory, "AxiomVerge.exe");
+            BackupDirectory = Path.Combine(GameDirectory, "Orig");
+            BackupExe = Path.Combine(BackupDirectory, "AxiomVerge.exe");
+            ModsDirectory = Path.Combine(GameDirectory, "Mods");
 
-            uninstallerFiles = new string[_uninstallerFiles.Length];
-            for (int i = 0; i < _uninstallerFiles.Length; i++)
-            {
-                uninstallerFiles[i] = Path.Combine(folderPath, _uninstallerFiles[i]);
-            }
+            BreachDirectory = Path.Combine(GameDirectory, "Breach");
+            BinDirectory = Path.Combine(BreachDirectory, "Bin");
+            ModdedExe = Path.Combine(BinDirectory, "AxiomVerge.exe");
+            LibDirectory = Path.Combine(BreachDirectory, "Lib");
+            InstallerDirectory = Path.Combine(BreachDirectory, "Install");
+            PatchDirectory = Path.Combine(BreachDirectory, "Patch");
+            StripDirectory = Path.Combine(BreachDirectory, "Refs");
+            StrippedExe = Path.Combine(StripDirectory, "strip_AxiomVerge.exe");
+            PubbedExe = Path.Combine(StripDirectory, "pub_AxiomVerge.exe");
+            HooksDll = Path.Combine(StripDirectory, "AxiomVerge.Hooks.dll");
+            HooksDllLibs = Path.Combine(LibDirectory, "AxiomVerge.Hooks.dll");
+            TempDirectory = Path.Combine(BreachDirectory, "Temp");
+            TempExe = Path.Combine(TempDirectory, "AxiomVerge.exe");
         }
 
         public static bool IsInDirOrSubdir(string folder, string path) {
@@ -75,6 +164,7 @@ namespace Breach.MiniInstaller
             absoluteFolder = AppendDirectorySeparatorChar(absoluteFolder);
 
             var absolutePath = Path.GetFullPath(path);
+            // TODO: Case insensitivity on Windows, also probably Ordinal?
             return
                 absolutePath.Length > absoluteFolder.Length &&
                 absolutePath.StartsWith(absoluteFolder, StringComparison.InvariantCulture);
