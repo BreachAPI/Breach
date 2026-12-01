@@ -11,10 +11,10 @@ namespace Breach.MiniInstaller
 
             Log($"Starting Breach uninstallation in '{folder.FullName}'");
 
-            if (!Tools.IsModded(Paths.vanillaExe))
+            if (!Tools.IsModded(Paths.GameExe))
             {
                 Log("Breach is already not installed.");
-                if (!File.Exists(Paths.backupExe)) {
+                if (!File.Exists(Paths.BackupExe)) {
                     Log("No backup to restore, aborting.");
                     return false;
                 }
@@ -47,7 +47,7 @@ namespace Breach.MiniInstaller
             if (!partial)
             {
                 Log($"Removing Breach files...");
-                if (Directory.Exists(Paths.backupDirectory)) Directory.Delete(Paths.backupDirectory, true);
+                if (Directory.Exists(Paths.BackupDirectory)) Directory.Delete(Paths.BackupDirectory, true);
             }
 
             return true;}

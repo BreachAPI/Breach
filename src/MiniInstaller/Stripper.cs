@@ -25,12 +25,12 @@ namespace Breach.MiniInstaller
             Log($"Stripping Axiom Verge binaries in '{folder.FullName}'...");
 
             // Check if already installed
-            var input = Paths.vanillaExe;
+            var input = Paths.GameExe;
             if (Tools.IsModded(input) && !force)
             {
-                if (File.Exists(Paths.backupExe)) {
+                if (File.Exists(Paths.BackupExe)) {
                     Log("Breach is already installed. Using backup to generate stripped binaries.");
-                    input = Paths.backupExe;
+                    input = Paths.BackupExe;
                 }
                 else {
                     Log("This version of Axiom Verge is already modded. You need a clean install of Axiom Verge to generate stripped binaries.");
@@ -49,13 +49,13 @@ namespace Breach.MiniInstaller
         }
 
         private static bool DoStrip(DirectoryInfo path) {
-            var targetDir = new DirectoryInfo(Paths.stripDirectory);
+            var targetDir = new DirectoryInfo(Paths.StripDirectory);
             if (!targetDir.Exists) targetDir.Create();
 
             foreach (var file in path.EnumerateFiles("*.exe").Concat(path.EnumerateFiles("*.dll")))
             {
                 var source = file.FullName;
-                var dest = Path.Combine(Paths.stripDirectory, file.Name);
+                var dest = Path.Combine(Paths.StripDirectory, file.Name);
 
                 ModuleDefinition module;
                 try {

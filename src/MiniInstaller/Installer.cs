@@ -16,9 +16,9 @@ namespace Breach.MiniInstaller
             Log($"Starting Breach installation in '{folder.FullName}'");
 
             // Check if already installed
-            if (Tools.IsModded(Paths.vanillaExe) && !force)
+            if (Tools.IsModded(Paths.GameExe) && !force)
             {
-                if (File.Exists(Paths.backupExe)) {
+                if (File.Exists(Paths.BackupExe)) {
                     Log("Breach is already installed. Use 'reinstall', if you want to upgrade your installation.");
                 }
                 else {
@@ -50,7 +50,7 @@ namespace Breach.MiniInstaller
 
         private static bool DoInstall(DirectoryInfo folder, bool force) {
             Log($"Backing up original files...");
-            foreach (var filePath in Directory.EnumerateFiles(Paths.installDirectory)) {
+            foreach (var filePath in Directory.EnumerateFiles(Paths.GameDirectory)) {
                 var file = new FileInfo(filePath);
 
                 if (file.Extension is not (".exe" or ".dll" or ".pdb" or ".mdb"))
@@ -64,39 +64,29 @@ namespace Breach.MiniInstaller
             }
 
             Log("Publicizing game classes...");
-            var stats = PublicizeAndStripAssembly(Paths.backupExe, Paths.pubbedExe, members: false, strip: false, types: true);
+            var stats = PublicizeAndStripAssembly(Paths.BackupExe, Paths.PubbedExe, members: false, strip: false, types: true);
             Log($"Publicized {stats.TypeCount} types.");
 
             //TODO: make separate sub-command for setting up mod dev
             Log("Creating stripped game for mod dev...");
-            PublicizeAndStripAssembly(Paths.backupExe, Paths.strippedExe, members: false, strip: true, types: true);
+            PublicizeAndStripAssembly(Paths.BackupExe, Paths.StrippedExe, members: false, strip: true, types: true);
 
             Log("Creating temp directory...");
-            if (Directory.Exists(Paths.tempDirectory))
-                Directory.Delete(Paths.tempDirectory, true);
+            if (Directory.Exists(Paths.TempDirectory))
+                Directory.Delete(Paths.TempDirectory, true);
 
-            var tempDir = Directory.CreateDirectory(Paths.tempDirectory);
-            var vanillaExe = Path.Combine(tempDir.FullName, "AxiomVerge.exe");
-            File.Copy(Paths.pubbedExe, vanillaExe);
+            Directory.CreateDirectory(Paths.TempDirectory);
 
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MONOMOD_DEPENDENCY_MISSING_THROW")))
             {
                 Environment.SetEnvironmentVariable("MONOMOD_DEPENDENCY_MISSING_THROW", "0");
             }
 
-            foreach (var reference in Directory.EnumerateFiles(Paths.installDirectory, "*.dll")) {
-                var referenceFile = new FileInfo(reference);
-                var patchHash = Tools.HashFile(referenceFile.FullName);
-                Log($"Reference '{referenceFile.Name}' # {patchHash}");
-                //File.Copy(referenceFile.FullName, Path.Combine(tempDir.FullName, referenceFile.Name));
-            }
-
-            var hooksDll = Path.Combine(Paths.breachDirectory, "AxiomVerge.Hooks.dll");
             try
             {
                 Log("Running hook generation...");
 
-                GenerateHooks(vanillaExe, hooksDll);
+                GenerateHooks(Paths.PubbedExe, Paths.HooksDll);
 
                 Log("Hook generation completed.");
             }
@@ -106,20 +96,18 @@ namespace Breach.MiniInstaller
                 return false;
             }
 
-            var patchDir = Paths.patchDirectory;
             bool anyPatches = false;
-            foreach (var patch in Directory.EnumerateFiles(patchDir /*, "AxiomVerge*.mm.dll"*/)) {
+            foreach (var patch in Directory.EnumerateFiles(Paths.PatchDirectory)) {
                 var patchFile = new FileInfo(patch);
+
+                // Same filter as MonoMod's ReadMod
+                if (!(patchFile.Name.StartsWith("AxiomVerge") && patchFile.Name.EndsWith(".mm.dll"))) {
+                    Log($"Ignoring '{patchFile.Name}': not a patch");
+                    continue;
+                }
+
                 var patchHash = Tools.HashFile(patchFile.FullName);
-
-                if (patchFile.Name.EndsWith(".mm.dll")) {
-                    Log($"Patch '{patchFile.Name}' # {patchHash}");
-                }
-                else {
-                    Log($"Dependency '{patchFile.Name}' # {patchHash}");
-                }
-
-                File.Copy(patchFile.FullName, Path.Combine(tempDir.FullName, patchFile.Name));
+                Log($"Patch '{patchFile.Name}' # {patchHash}");
                 anyPatches = true;
             }
 
@@ -128,12 +116,12 @@ namespace Breach.MiniInstaller
                 return false;
             }
 
-            var moddedExe = Path.Combine(Paths.breachDirectory, "AxiomVerge.Breach.exe");
             try
             {
                 Log("Running MonoMod patcher...");
 
-                PatchAssembly(vanillaExe, moddedExe);
+                // TODO: Decide where to put the modded assembly
+                PatchAssembly(Paths.PubbedExe, Paths.TempExe);
 
                 Log("MonoMod patcher completed.");
             }
@@ -143,16 +131,40 @@ namespace Breach.MiniInstaller
                 return false;
             }
 
-            //Log($"Replacing files...");
-            // File.Move(Paths.moddedExe, Paths.vanillaExe);
-            // if (File.Exists(Paths.moddedMdb)) File.Move(Paths.moddedMdb, Paths.vanillaMdb);
-            // if (File.Exists(Paths.moddedPdb)) File.Move(Paths.moddedPdb, Paths.vanillaPdb);
-            Directory.CreateDirectory(Paths.modsDirectory);
+            Directory.CreateDirectory(Paths.ModsDirectory);
+
+            // On installe l'installation~
+
+            if (Directory.Exists(Paths.BinDirectory))
+                Directory.Delete(Paths.BinDirectory, recursive: true);
+
+            Directory.Move(Paths.TempDirectory, Paths.BinDirectory);
+            File.Copy(Paths.ModdedExe, Paths.GameExe, overwrite: true);
+
+            if (!Directory.Exists(Paths.LibDirectory))
+                Directory.CreateDirectory(Paths.LibDirectory);
+            File.Copy(Paths.HooksDll, Paths.HooksDllLibs, overwrite: true);
 
             Log($"Cleaning up...");
-            Directory.Delete(Paths.tempDirectory, recursive: true);
+            if (Directory.Exists(Paths.TempDirectory))
+                Directory.Delete(Paths.TempDirectory, recursive: true);
+            
 
             return true;
+        }
+
+        private static void SetupMonoModderDependencies(MonoModder monoModder)
+        {
+            // Resolve exactly what the patched game sees at runtime: the game root and lib folder
+            monoModder.DependencyDirs.Add(Paths.GameDirectory);
+            monoModder.DependencyDirs.Add(Paths.LibDirectory);
+            monoModder.Read();
+
+            // TODO: Does this do anything compared to ^?
+            if (monoModder.AssemblyResolver is BaseAssemblyResolver assemblyResolver) {
+                assemblyResolver.AddSearchDirectory(Paths.GameDirectory);
+                assemblyResolver.AddSearchDirectory(Paths.LibDirectory);
+            }
         }
 
         private static void GenerateHooks(string inputPath, string outputPath) {
@@ -165,12 +177,7 @@ namespace Breach.MiniInstaller
                 ReadingMode = ReadingMode.Deferred
             };
 
-            monoModder.Read();
-            if (monoModder.AssemblyResolver is BaseAssemblyResolver assemblyResolver) {
-                assemblyResolver.AddSearchDirectory(Paths.installDirectory);
-                assemblyResolver.AddSearchDirectory(Paths.binDirectory);
-            }
-
+            SetupMonoModderDependencies(monoModder);
             monoModder.MapDependencies();
 
             if (File.Exists(outputPath))
@@ -194,14 +201,11 @@ namespace Breach.MiniInstaller
                 OutputPath = outputPath
             };
 
-            monoModder.Read();
-            if (monoModder.AssemblyResolver is BaseAssemblyResolver assemblyResolver) {
-                assemblyResolver.AddSearchDirectory(Paths.installDirectory);
-                assemblyResolver.AddSearchDirectory(Paths.binDirectory);
-            }
-            var modsDir = Directory.GetParent(inputPath).FullName;
-            monoModder.Log($"[Patcher] Scanning for mods in directory '{modsDir}'.");
-            monoModder.ReadMod(modsDir);
+            SetupMonoModderDependencies(monoModder);
+            
+            // Look for MM mods under the patches folder
+            monoModder.Log($"[Patcher] Scanning for mods in directory '{Paths.PatchDirectory}'.");
+            monoModder.ReadMod(Paths.PatchDirectory);
             monoModder.MapDependencies();
 
             if (File.Exists(outputPath))

@@ -17,7 +17,7 @@ namespace Breach.MiniInstaller {
             foreach (var file in files) {
                 var fullPath = file;
                 if (!Path.IsPathRooted(file)) {
-                    fullPath = Path.Combine(Paths.installDirectory, file!);
+                    fullPath = Path.Combine(Paths.GameDirectory, file!);
                 }
 
                 if (BackUp(fullPath, force) is not (Result.Moved or Result.NotFound)) return false;
@@ -27,7 +27,7 @@ namespace Breach.MiniInstaller {
         }
 
         public static void RestoreFiles() {
-            foreach (var file in Directory.EnumerateFiles(Paths.backupDirectory, "*", SearchOption.AllDirectories)) {
+            foreach (var file in Directory.EnumerateFiles(Paths.BackupDirectory, "*", SearchOption.AllDirectories)) {
                 Restore(file);
             }
         }
@@ -38,25 +38,25 @@ namespace Breach.MiniInstaller {
                 return Result.NotFound;
             }
 
-            if (!Paths.IsInDirOrSubdir(Paths.installDirectory, file)) {
+            if (!Paths.IsInDirOrSubdir(Paths.GameDirectory, file)) {
                 Program.Log($"Could not back up '{file}': file is outside the install folder!");
                 return Result.OutsideInstall;
             }
 
             // Keep subdirectory - to avoid name conflicts, and so that backups are easy to restore manually
-            var rel = Paths.GetRelativePath(Paths.installDirectory, file);
+            var rel = Paths.GetRelativePath(Paths.GameDirectory, file);
 
             // Sanity check - we don't want to accidentally create copies of copies
-            if (Paths.IsInDirOrSubdir(Paths.backupDirectory, file)) {
+            if (Paths.IsInDirOrSubdir(Paths.BackupDirectory, file)) {
                 Program.Log($"Could not back up './{rel}': file is already in backup folder");
                 return Result.InsideBackup;
             }
 
             try {
-                Directory.CreateDirectory(Paths.backupDirectory);
+                Directory.CreateDirectory(Paths.BackupDirectory);
                 var hashSrc = Tools.HashFile(file);
 
-                var dest = Path.Combine(Paths.backupDirectory, rel);
+                var dest = Path.Combine(Paths.BackupDirectory, rel);
                 if (File.Exists(dest)) {
                     if (force) {
                         Program.Log($"Overwriting backup './{rel}'");
@@ -87,8 +87,8 @@ namespace Breach.MiniInstaller {
         }
 
         public static void Restore(string file) {
-            var rel = Paths.GetRelativePath(Paths.backupDirectory, file);
-            var dest = Path.Combine(Paths.installDirectory, rel);
+            var rel = Paths.GetRelativePath(Paths.BackupDirectory, file);
+            var dest = Path.Combine(Paths.GameDirectory, rel);
             Program.Log($"Restoring file: './{rel}'");
             File.Copy(file, dest, overwrite: true);
         }
