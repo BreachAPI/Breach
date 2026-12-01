@@ -68,7 +68,7 @@ namespace Breach.MiniInstaller
 
                 Log($"Stripping '{source}' -> '{dest}'");
                 bool publicize = file.Name.EndsWith("AxiomVerge.exe");
-                PublicizeAndStripAssembly(module, dest, publicize, true, publicize);
+                PublicizeAndStripAssembly(module, dest, members: publicize, strip: true, types: publicize);
             }
 
             Log("Stripping completed successfully. Find the stripped assemblies in the 'Refs' folder.");
