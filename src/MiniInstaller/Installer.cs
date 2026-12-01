@@ -64,12 +64,12 @@ namespace Breach.MiniInstaller
             }
 
             Log("Publicizing game classes...");
-            var stats = PublicizeAndStripAssembly(Paths.backupExe, Paths.pubbedExe, false, false);
+            var stats = PublicizeAndStripAssembly(Paths.backupExe, Paths.pubbedExe, members: false, strip: false, types: true);
             Log($"Publicized {stats.TypeCount} types.");
 
             //TODO: make separate sub-command for setting up mod dev
             Log("Creating stripped game for mod dev...");
-            PublicizeAndStripAssembly(Paths.backupExe, Paths.strippedExe, false, true);
+            PublicizeAndStripAssembly(Paths.backupExe, Paths.strippedExe, members: false, strip: true, types: true);
 
             Log("Creating temp directory...");
             if (Directory.Exists(Paths.tempDirectory))
