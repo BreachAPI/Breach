@@ -31,7 +31,7 @@ namespace OuterBeyond
 
         private static Assembly ResolveBreachAssembly(object sender, ResolveEventArgs resolveArgs) {
             var assemblyName = new AssemblyName(resolveArgs.Name);
-            var targetPath = Path.Combine(_runDir, "Breach", $"{assemblyName.Name}.dll");
+            var targetPath = Path.Combine(_runDir, "Breach", "Lib", $"{assemblyName.Name}.dll");
             if (!File.Exists(targetPath)) return null;
 
             Console.WriteLine($"Attempting to load assembly '{resolveArgs.Name}' from '{targetPath}'");
