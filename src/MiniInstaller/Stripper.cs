@@ -12,7 +12,7 @@ namespace Breach.MiniInstaller
         private static StripConfig stripConfig = new StripConfig() {
             ("AxiomVerge.exe", "pub_AxiomVerge.exe", true, true),
             ("AxiomVerge.exe", "AxiomVerge.exe", false, true),
-            ("MMHOOK_AxiomVerge.dll", "MMHOOK_AxiomVerge.dll", false, false),
+            ("AxiomVerge.Hooks.dll", "AxiomVerge.Hooks.dll", false, false),
             ("Newtonsoft.Json.dll", "Newtonsoft.Json.dll", false, false),
             ("log4net.dll", "log4net.dll", false, false),
             ("FNA.dll", "FNA.dll", false, false),

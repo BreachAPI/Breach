@@ -39,8 +39,8 @@
       <HintPath>..\..\libs\log4net.dll</HintPath>
       <Private>false</Private>
     </Reference>
-    <Reference Include="MMHOOK_AxiomVerge">
-      <HintPath>..\..\libs\MMHOOK_AxiomVerge.dll</HintPath>
+    <Reference Include="AxiomVerge.Hooks">
+      <HintPath>..\..\libs\AxiomVerge.Hooks.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>
