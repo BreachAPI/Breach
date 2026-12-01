@@ -12,7 +12,9 @@ namespace Breach.Tools
 
         public static ILog Initialize()
         {
-            XmlConfigurator.ConfigureAndWatch(new FileInfo("LogAppender.Breach.xml"));
+            // Resolve config relative to Breach.API.dll
+            var configPath = Path.Combine(Path.GetDirectoryName(typeof(Log).Assembly.Location), "LogAppender.Breach.xml");
+            XmlConfigurator.ConfigureAndWatch(new FileInfo(configPath));
 
             Vanilla = LogManager.GetLogger("VANILLA");
             Breach = LogManager.GetLogger("BREACH");
