@@ -82,6 +82,12 @@ namespace Breach.MiniInstaller
                 Environment.SetEnvironmentVariable("MONOMOD_DEPENDENCY_MISSING_THROW", "0");
             }
 
+            foreach (var reference in Directory.EnumerateFiles(Paths.GameDirectory, "*.dll")) {
+                var referenceFile = new FileInfo(reference);
+                var patchHash = Tools.HashFile(referenceFile.FullName);
+                Log($"Reference '{referenceFile.Name}' # {patchHash}");
+            }
+
             try
             {
                 Log("Running hook generation...");
@@ -131,6 +137,11 @@ namespace Breach.MiniInstaller
                 return false;
             }
 
+            if (File.Exists(Paths.SteamLib) && !File.Exists(Paths.SteamId)) {
+                using var steamIdFile = File.CreateText(Paths.SteamId);
+                steamIdFile.Write("332200");
+            }
+
             Directory.CreateDirectory(Paths.ModsDirectory);
 
             // On installe l'installation~
@@ -148,7 +159,7 @@ namespace Breach.MiniInstaller
             Log($"Cleaning up...");
             if (Directory.Exists(Paths.TempDirectory))
                 Directory.Delete(Paths.TempDirectory, recursive: true);
-            
+
 
             return true;
         }
@@ -157,12 +168,14 @@ namespace Breach.MiniInstaller
         {
             // Resolve exactly what the patched game sees at runtime: the game root and lib folder
             monoModder.DependencyDirs.Add(Paths.GameDirectory);
+            monoModder.DependencyDirs.Add(Paths.BinDirectory);
             monoModder.DependencyDirs.Add(Paths.LibDirectory);
             monoModder.Read();
 
             // TODO: Does this do anything compared to ^?
             if (monoModder.AssemblyResolver is BaseAssemblyResolver assemblyResolver) {
                 assemblyResolver.AddSearchDirectory(Paths.GameDirectory);
+                assemblyResolver.AddSearchDirectory(Paths.BinDirectory);
                 assemblyResolver.AddSearchDirectory(Paths.LibDirectory);
             }
         }
@@ -202,7 +215,7 @@ namespace Breach.MiniInstaller
             };
 
             SetupMonoModderDependencies(monoModder);
-            
+
             // Look for MM mods under the patches folder
             monoModder.Log($"[Patcher] Scanning for mods in directory '{Paths.PatchDirectory}'.");
             monoModder.ReadMod(Paths.PatchDirectory);

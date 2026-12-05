@@ -18,6 +18,22 @@ namespace Breach.MiniInstaller
         public static string GameExe { get; private set; }
 
         /// <summary>
+        /// Path to the Steamworks.Net library.
+        /// If this exists we are probably in a steam installation.
+        /// <br/>
+        /// Steamworks.NET.dll
+        /// </summary>
+        public static string SteamLib { get; private set; }
+
+        /// <summary>
+        /// Path to the steam app id file.
+        /// We create this on installation, when we detect a steam installation.
+        /// <br/>
+        /// steam_appid.txt
+        /// </summary>
+        public static string SteamId { get; private set; }
+
+        /// <summary>
         /// Path to the directory containing the vanilla game files backup
         /// <br/>
         /// Orig/
@@ -140,6 +156,8 @@ namespace Breach.MiniInstaller
 
             GameDirectory = folderPath;
             GameExe = Path.Combine(GameDirectory, "AxiomVerge.exe");
+            SteamLib = Path.Combine(GameDirectory, "Steamworks.NET.dll");
+            SteamId = Path.Combine(GameDirectory, "steam_appid.txt");
             BackupDirectory = Path.Combine(GameDirectory, "Orig");
             BackupExe = Path.Combine(BackupDirectory, "AxiomVerge.exe");
             ModsDirectory = Path.Combine(GameDirectory, "Mods");

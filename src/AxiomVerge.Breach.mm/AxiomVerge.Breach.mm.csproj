@@ -2,19 +2,13 @@
 
   <PropertyGroup>
     <TargetFramework>net462</TargetFramework>
+    <OutputType>library</OutputType>
     <AssemblyName>AxiomVerge.Breach.mm</AssemblyName>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>OuterBeyond</RootNamespace>
     <LangVersion>14</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Krafs.Publicizer" Version="2.3.0">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-  </ItemGroup>
 
   <ItemGroup>
     <Publicize Include="AxiomVerge" />
@@ -25,33 +19,39 @@
       <HintPath>..\..\libs\AxiomVerge.exe</HintPath>
       <Aliases>global,vanilla</Aliases>
       <Private>false</Private>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
     </Reference>
     <Reference Include="FNA">
       <HintPath>..\..\libs\FNA.dll</HintPath>
       <Private>false</Private>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
     </Reference>
     <Reference Include="log4net">
       <HintPath>..\..\libs\log4net.dll</HintPath>
       <Private>false</Private>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
     </Reference>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\API\Breach.API.csproj">
       <Private>false</Private>
-      <ExcludeAssets>runtime</ExcludeAssets>
-      <DisableTransitiveProjectReferences>true</DisableTransitiveProjectReferences>
     </ProjectReference>
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Keep the same as API assembly -->
+    <!-- Keep mono mod at the same package versions as API assembly-->
     <PackageReference Include="MonoMod" Version="22.7.31.1">
-      <ExcludeAssets>runtime</ExcludeAssets>
-      <Private>false</Private>
     </PackageReference>
     <PackageReference Include="MonoMod.RuntimeDetour" Version="22.7.31.1">
-      <ExcludeAssets>none</ExcludeAssets>
+    </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
     </PackageReference>
   </ItemGroup>
 

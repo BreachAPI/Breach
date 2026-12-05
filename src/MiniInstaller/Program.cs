@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Reflection;
 
 namespace Breach.MiniInstaller
 {
@@ -13,6 +14,9 @@ namespace Breach.MiniInstaller
 
         public static void Main(string[] args)
         {
+            // Make sure our shared libraries can get resolved
+            AppDomain.CurrentDomain.AssemblyResolve += ResolveBreachAssembly;
+
             Log("---- Starting Installer ----");
 
             var selfHash = Tools.HashFile(typeof(Program).Assembly.Location);
@@ -64,6 +68,16 @@ namespace Breach.MiniInstaller
                     Log("Unrecognized operation. Supported operations: 'install', 'reinstall', 'uninstall'");
                     break;
             }
+        }
+
+
+        private static Assembly ResolveBreachAssembly(object sender, ResolveEventArgs resolveArgs) {
+            var assemblyName = new AssemblyName(resolveArgs.Name);
+            var targetPath = Path.Combine("..", "Lib", $"{assemblyName.Name}.dll");
+            if (!File.Exists(targetPath)) return null;
+
+            Console.WriteLine($"Attempting to load assembly '{resolveArgs.Name}' from '{targetPath}'");
+            return Assembly.LoadFrom(targetPath);
         }
     }
 }
