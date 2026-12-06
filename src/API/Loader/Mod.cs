@@ -2,6 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Collections.Immutable;
 using log4net;
+using Newtonsoft.Json;
+using NuGet.Protocol;
 using NuGet.Versioning;
 
 namespace Breach
@@ -12,6 +14,14 @@ namespace Breach
     [AttributeUsage(AttributeTargets.Class)]
     public class AutoLoadAttribute : Attribute
     {
+    }
+
+    /// <summary>
+    /// Provides per-module metadata
+    /// </summary>
+    [AttributeUsage(AttributeTargets.Class)]
+    public class ModuleInfoAttribute : Attribute
+    {
         public bool HasOwnLogFile { get; set; } = false;
         public string LoggerName { get; set; } = null;
     }
@@ -21,6 +31,11 @@ namespace Breach
     /// </summary>
     public abstract class BreachModule
     {
+        /// <summary>
+        /// log4net logger instance. Use for logging.
+        /// <br/>
+        /// All modules get a logger assigned automatically by Breach.
+        /// </summary>
         public ILog Logger { get; internal set; }
 
         /// <summary>
@@ -62,7 +77,7 @@ namespace Breach
         /// Override to run logic after the game is fully initialized.
         /// <br/>
         /// The post-initialization step happens <b>after</b>
-        /// the game has been initialized,
+        /// the game has been initialized, including content loading,
         /// but <b>before</b> the core game loop is started.
         /// <br/>
         /// Mods are initialized in load order, a mod is always
@@ -79,7 +94,6 @@ namespace Breach
         /// </summary>
         public virtual void Deinitialize()
         {
-            // TODO: make sure this is actually called
         }
 
         /// <summary>
@@ -87,7 +101,6 @@ namespace Breach
         /// </summary>
         public virtual void LoadContent()
         {
-            // TODO: make sure this is actually called
         }
 
         /// <summary>
@@ -95,13 +108,13 @@ namespace Breach
         /// </summary>
         public virtual void UnloadContent()
         {
-            // TODO: make sure this is actually called
         }
     }
 
     /// <summary>
     /// Serializable mod metadata
     /// </summary>
+    [JsonObject(MissingMemberHandling = MissingMemberHandling.Error)]
     public class BreachModMetadata
     {
         /// <summary>
@@ -110,6 +123,7 @@ namespace Breach
         /// A mod's ID can be referenced in the
         /// <see cref="Dependencies"/> of another mod.
         /// </summary>
+        [JsonProperty(Required = Required.Always)]
         public string Id { get; init; }
 
         /// <summary>
@@ -117,6 +131,7 @@ namespace Breach
         /// <br/>
         /// Used in menus and settings.
         /// </summary>
+        [JsonProperty(Required = Required.Always)]
         public string Name { get; init; }
 
         /// <summary>
@@ -124,11 +139,14 @@ namespace Breach
         /// <br/>
         /// The version is determined by the mod author.
         /// </summary>
+        [JsonProperty(Required = Required.Always)]
+        [JsonConverter(typeof(SemanticVersionConverter))]
         public SemanticVersion Version { get; init; }
 
         /// <summary>
         /// Filenames of this mod's assemblies.
         /// </summary>
+        [JsonProperty(Required = Required.DisallowNull)]
         public ImmutableArray<string> Assemblies { get; init; } = ImmutableArray<string>.Empty;
 
         /// <summary>
@@ -141,6 +159,7 @@ namespace Breach
         /// is only initialized after <b>all</b> its dependencies
         /// have been initialized.
         /// </summary>
+        [JsonProperty(Required = Required.DisallowNull)]
         public ImmutableArray<string> Dependencies { get; init; } = ImmutableArray<string>.Empty;
     }
 

@@ -31,6 +31,10 @@ namespace OuterBeyond
             {
                 HandleException(e);
             }
+            finally
+            {
+                Loader.Unload();
+            }
         }
 
         private static void HandleException(Exception e)
