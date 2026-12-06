@@ -7,28 +7,39 @@ namespace Breach.MiniInstaller
     {
         public static bool Reinstall(DirectoryInfo folder)
         {
-            LoadMonoMod();
-            Directory.SetCurrentDirectory(folder.FullName);
+            Paths.SetPaths(folder);
+
             Log($"Starting Breach reinstallation in '{folder.FullName}'");
 
-            SetPaths(folder);
+            try {
+                bool success;
 
-            try
-            {
-                if (!File.Exists(backupExe))
+                // Check if already installed
+                if (!Tools.IsModded(Paths.GameExe))
                 {
-                    Log("Breach is not installed, installing from anew...");
-                    return Install(folder);
+                    Log("Breach is not installed, performing fresh install...");
+                    success = DoInstall(folder, force: false);
+                }
+                else {
+                    success = DoUninstall(folder, true);
+
+                    if (success) {
+                        success = DoInstall(folder, true);
+                    }
                 }
 
-                Uninstall(folder, true);
-                Install(folder, true);
+                if (success) {
+                    Log("Reinstallation completed successfully.");
+                }
+                else {
+                    Log("Reinstallation failed. You might have to perform a clean installation of Axiom Verge.");
+                }
 
-                return true;
+                return success;
             }
             catch (Exception e)
             {
-                Log(e.ToString());
+                Log($"Reinstallation failed: {e}");
                 return false;
             }
         }

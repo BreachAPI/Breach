@@ -2,24 +2,13 @@
 
   <PropertyGroup>
     <TargetFramework>net462</TargetFramework>
+    <OutputType>library</OutputType>
     <AssemblyName>Breach.API</AssemblyName>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <RootNamespace>Breach</RootNamespace>
     <LangVersion>14</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
-
-  <ItemGroup>
-    <PackageReference Include="Krafs.Publicizer" Version="2.3.0">
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-      <PrivateAssets>all</PrivateAssets>
-    </PackageReference>
-    <PackageReference Include="PolySharp" Version="1.16.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
-    <PackageReference Include="System.Collections.Immutable" Version="10.0.8" />
-  </ItemGroup>
 
   <ItemGroup>
     <Publicize Include="AxiomVerge" />
@@ -29,29 +18,54 @@
     <Reference Include="AxiomVerge">
       <HintPath>..\..\libs\AxiomVerge.exe</HintPath>
       <Private>false</Private>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
+    </Reference>
+    <Reference Include="AxiomVerge.Hooks">
+      <HintPath>..\..\libs\AxiomVerge.Hooks.dll</HintPath>
+      <Private>false</Private>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
     </Reference>
     <Reference Include="FNA">
       <HintPath>..\..\libs\FNA.dll</HintPath>
       <Private>false</Private>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
     </Reference>
     <Reference Include="log4net">
       <HintPath>..\..\libs\log4net.dll</HintPath>
       <Private>false</Private>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
     </Reference>
     <Reference Include="Newtonsoft.Json">
       <HintPath>..\..\libs\Newtonsoft.Json.dll</HintPath>
       <Private>false</Private>
-    </Reference>
-    <Reference Include="MMHOOK_AxiomVerge">
-      <HintPath>..\..\libs\MMHOOK_AxiomVerge.dll</HintPath>
-      <Private>false</Private>
+      <CopyLocalSatelliteAssemblies>false</CopyLocalSatelliteAssemblies>
     </Reference>
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="NuGet.Versioning" Version="4.2.0" />
-    <!-- Keep the same as patch assembly -->
+    <PackageReference Include="System.Collections.Immutable" Version="10.0.8" />
+    <PackageReference Include="System.ValueTuple" Version="4.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Keep mono mod at the same package versions as patch assembly -->
     <PackageReference Include="MonoMod.RuntimeDetour" Version="22.7.31.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- These packets are just here for soure generation/compilation. -->
+    <!-- We don't actually reference them in code, though. So make sure the binary does not have a reference to them -->
+    <PackageReference Include="Krafs.Publicizer" Version="2.3.0">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </PackageReference>
+    <PackageReference Include="PolySharp" Version="1.16.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>

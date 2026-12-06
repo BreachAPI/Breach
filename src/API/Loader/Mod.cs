@@ -46,7 +46,7 @@ namespace Breach
         /// <br/>
         /// This can be used to implement integration with other mods,
         /// which are not a direct dependency of this mod.
-        /// Inspect the <paramref name="loadedMods"/> list to determine
+        /// Inspect the list of <paramref name="loadedMods"/> to determine
         /// which other mods have been loaded.
         /// </summary>
         /// <param name="loadedMods">list of all mods which have been loaded, in load order</param>

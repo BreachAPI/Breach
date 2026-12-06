@@ -1,3 +1,4 @@
+using System.IO;
 using System.Linq;
 using Mono.Cecil;
 using Mono.Cecil.Cil;
@@ -27,30 +28,61 @@ namespace Breach.MiniInstaller
             }
         }
 
-        public static StripStats PublicizeAssembly(string fileName, string outputname, bool members = true, bool strip = true, bool game = true)
+        public static StripStats PublicizeAndStripAssembly(string fileName, string outputname, bool members = true, bool strip = true, bool types = true)
         {
-            var module = ModuleDefinition.ReadModule(fileName, new ReaderParameters(ReadingMode.Immediate));
+            using var module = ModuleDefinition.ReadModule(fileName, new ReaderParameters(ReadingMode.Immediate));
+
+            return PublicizeAndStripAssembly(module, outputname, members, strip, types);
+        }
+
+        public static StripStats PublicizeAndStripAssembly(ModuleDefinition module, string outputname, bool members = true, bool strip = true, bool types = true)
+        {
+            StripStats stats = new StripStats();
+
+            // Zip it ...
+            stats += PublicizeAssembly(module, members, types);
+
+            // ... vacuum it ...
+            if (strip)
+            {
+                StripAssembly(module);
+            }
+
+            // ... and ship it
+            var fileInfo = new FileInfo(outputname);
+            //TODO: check if file already exists
+            fileInfo.Directory!.Create();
+            module.Write(outputname);
+            return stats;
+        }
+
+        public static StripStats PublicizeAssembly(ModuleDefinition module, bool members = true, bool types = true)
+        {
             StripStats stats = new StripStats();
 
             // Zip it ...
             foreach (TypeDefinition type in module.Types)
             {
-                stats += PublicizeType(type, members, strip, game);
+                stats += PublicizeType(type, members, types);
             }
 
-            // ... vacuum it ...
-            if (strip)
-            {
-                module.Resources.Clear();
-                module.CustomDebugInformations.Clear();
-            }
-
-            // ... and ship it
-            module.Write(outputname);
             return stats;
         }
 
-        public static StripStats PublicizeType(TypeDefinition type, bool members = true, bool strip = true, bool game = true)
+        public static void StripAssembly(ModuleDefinition module)
+        {
+            // Zip it ...
+            foreach (TypeDefinition type in module.Types)
+            {
+                StripType(type);
+            }
+
+            // ... vacuum it ...
+            module.Resources.Clear();
+            module.CustomDebugInformations.Clear();
+        }
+
+        public static StripStats PublicizeType(TypeDefinition type, bool members = true, bool types = true)
         {
             if (type.IsSpecialName || type.IsRuntimeSpecialName)
             {
@@ -60,14 +92,14 @@ namespace Breach.MiniInstaller
 
             if (type.CustomAttributes.Any(a => a.AttributeType.FullName is "System.Runtime.CompilerServices.CompilerGeneratedAttribute"))
             {
-                // Skip compiler-generated types (closures, iterators, etc.)
+                // Skip compiler-generated types (closures, iterators, etc
                 return new StripStats(0, 0, 0, 0);
             }
 
             StripStats stats = new StripStats(1, 0, 0, 0);
 
             // Only publicize classes for the game's assembly
-            if (game && type.Namespace.StartsWith("OuterBeyond"))
+            if (types && type.Namespace.StartsWith("OuterBeyond"))
             {
                 // TODO: don't publicize Program, THDebug, etc.
                 if (type.IsNested)
@@ -77,37 +109,24 @@ namespace Breach.MiniInstaller
             }
 
             // Recurse
-            foreach (var nested in type.NestedTypes) stats += PublicizeType(nested, members, strip);
+            foreach (var nested in type.NestedTypes) stats += PublicizeType(nested, members, types);
+
+            // Skip members, if applicable
+            if (!members) return stats;
 
             // Method
             foreach (var method in type.Methods)
             {
-                bool methodChanged = false;
-
-                if (members && !ShouldSkip(method))
+                if (ShouldSkip(method))
                 {
-                    methodChanged = true;
-                    method.Attributes = (method.Attributes & ~MethodAttributes.MemberAccessMask) | MethodAttributes.Public;
+                    // Skip compiler-generated methods (iterator impls, async impls)
+                    continue;
                 }
 
-                // Strip
-                if (strip && method.HasBody)
-                {
-                    methodChanged = true;
-                    var body = method.Body;
-                    body.Instructions.Clear();
-                    body.Variables.Clear();
-                    body.ExceptionHandlers.Clear();
-                    body.InitLocals = false;
-                    var ret = Instruction.Create(OpCodes.Ret);
-                    body.Instructions.Add(ret);
-                }
-
-                if (methodChanged) stats.MethodCount++;
+                // TODO: skip members which are inherited from a parent class in another assembly
+                method.Attributes = (method.Attributes & ~MethodAttributes.MemberAccessMask) | MethodAttributes.Public;
+                stats.MethodCount++;
             }
-
-            // Skip members, if applicable
-            if (!members) return stats;
 
             // Field
             foreach (var field in type.Fields)
@@ -139,6 +158,23 @@ namespace Breach.MiniInstaller
             }
 
             return stats;
+        }
+
+        public static void StripType(TypeDefinition type) {
+            // Recurse
+            foreach (var nested in type.NestedTypes) StripType(nested);
+
+            foreach (var method in type.Methods) {
+                if (!method.HasBody) continue;
+
+                var body = method.Body;
+                body.Instructions.Clear();
+                body.Variables.Clear();
+                body.ExceptionHandlers.Clear();
+                body.InitLocals = false;
+                var ret = Instruction.Create(OpCodes.Ret);
+                body.Instructions.Add(ret);
+            }
         }
 
         private static bool ShouldSkip(IMemberDefinition member)

@@ -1,14 +1,31 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net10.0;net8.0;net481</TargetFrameworks>
+    <TargetFrameworks>net10.0;net8.0;net462</TargetFrameworks>
     <OutputType>exe</OutputType>
     <AssemblyName>Breach.MiniInstaller</AssemblyName>
     <RootNamespace>Breach.MiniInstaller</RootNamespace>
+    <LangVersion>14</LangVersion>
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Condition="$(TargetFramework)==net462" Include="System.ValueTuple" Version="4.6.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Keep mono mod at the same package versions as api assembly -->
     <PackageReference Include="MonoMod.RuntimeDetour.HookGen" Version="22.7.31.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Reference the other projects to make sure they are built before the installer -->
+    <!-- We don't actually reference them in code, though. So make sure the binary does not have a reference to them -->
+    <ProjectReference Include="..\AxiomVerge.Breach.mm\AxiomVerge.Breach.mm.csproj">
+      <ReferenceOutputAssembly>False</ReferenceOutputAssembly>
+    </ProjectReference>
+    <ProjectReference Include="..\API\Breach.API.csproj">
+      <ReferenceOutputAssembly>False</ReferenceOutputAssembly>
+    </ProjectReference>
   </ItemGroup>
 
 </Project>

@@ -7,45 +7,49 @@ namespace Breach.MiniInstaller
     {
         public static bool Uninstall(DirectoryInfo folder, bool partial = false)
         {
-            LoadMonoMod();
-            Directory.SetCurrentDirectory(folder.FullName);
-            if (!partial) Log($"Starting Breach uninstallation in '{folder.FullName}'");
+            Paths.SetPaths(folder);
 
-            SetPaths(folder);
+            Log($"Starting Breach uninstallation in '{folder.FullName}'");
 
-            try
+            if (!Tools.IsModded(Paths.GameExe))
             {
-                if (!File.Exists(backupExe))
-                {
-                    Log("Breach is already not installed.");
+                Log("Breach is already not installed.");
+                if (!File.Exists(Paths.BackupExe)) {
+                    Log("No backup to restore, aborting.");
+                    return false;
+                }
+            }
+
+            try {
+                var success = DoUninstall(folder, partial);
+
+                if (success) {
+                    Log("Uninstallation completed successfully. Mods folder has not been deleted.");
+                }
+                else {
+                    Log("Uninstallation failed. You might have to perform a clean installation of Axiom Verge.");
                 }
 
-                Log($"Removing modded files...");
-                if (File.Exists(vanillaExe)) File.Delete(vanillaExe);
-                if (File.Exists(vanillaMdb)) File.Delete(vanillaMdb);
-                if (File.Exists(vanillaPdb)) File.Delete(vanillaPdb);
-                if (File.Exists(hooksDll)) File.Delete(hooksDll);
-                if (File.Exists(strippedExe)) File.Delete(strippedExe);
-                if (File.Exists(pubbedExe)) File.Delete(pubbedExe);
-
-                if (!partial)
-                {
-                    foreach (var uninstallerFile in uninstallerFiles)
-                        if (File.Exists(uninstallerFile)) File.Delete(uninstallerFile);
-                }
-
-                Log($"Restoring original exe: '{backupExe}' -> '{vanillaExe}'");
-                File.Move(backupExe, vanillaExe);
-
-                Log("Uninstallation completed successfully. Mods folder has not been deleted.");
-
-                return true;
+                return success;
             }
             catch (Exception e)
             {
-                Log(e.ToString());
+                Log($"Uninstallation failed: {e}");
                 return false;
             }
         }
+
+        private static bool DoUninstall(DirectoryInfo folder, bool partial = false)
+        {
+            Log($"Restoring backups...");
+            Backup.RestoreFiles();
+
+            if (!partial)
+            {
+                Log($"Removing Breach files...");
+                if (Directory.Exists(Paths.BackupDirectory)) Directory.Delete(Paths.BackupDirectory, true);
+            }
+
+            return true;}
     }
 }
