@@ -38,13 +38,32 @@ namespace Breach.MiniInstaller
 
             // TODO: allow for passing of 'force' as argument
 
-            if (args.Length == 1)
-            {
-                Log("Provide the game's folder as the second argument");
+            if (args.Length == 1) {
+                const string markerName = "AxiomVerge.exe";
+                if (File.Exists(markerName)) {
+                    dir = new DirectoryInfo(Path.GetFullPath("."));
+                }
+                else if (File.Exists(Path.Combine("..", "..", markerName))) {
+                    dir = new DirectoryInfo(Path.GetFullPath(Path.Combine("..", "..")));
+                }
+                else {
+                    Log("Could not infer install directory.");
+                    Log("Provide the game's folder as the last argument.");
+                    Environment.ExitCode = 2;
+                    return;
+                }
+                Log($"Inferred install directory: {dir.FullName}");
+                Log("Provide the game's folder as the last argument, if this is not correct");
+            }
+            else {
+                dir = new DirectoryInfo(args[^1]);
             }
 
-            // TODO: allow omission of install folder, if installer is run from vanilla install folder
-            dir = new DirectoryInfo(args[1]);
+            if (!dir.Exists) {
+                Log($"The provided install folder does not exist: '{dir.FullName}'");
+                Environment.ExitCode = 1;
+                return;
+            }
 
             switch (args[0].ToLowerInvariant())
             {
@@ -73,8 +92,12 @@ namespace Breach.MiniInstaller
 
         private static Assembly ResolveBreachAssembly(object sender, ResolveEventArgs resolveArgs) {
             var assemblyName = new AssemblyName(resolveArgs.Name);
-            var targetPath = Path.Combine("..", "Lib", $"{assemblyName.Name}.dll");
-            if (!File.Exists(targetPath)) return null;
+            var runPath = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location)!;
+            var targetPath = Path.Combine(runPath, "..", "Lib", $"{assemblyName.Name}.dll");
+            if (!File.Exists(targetPath)) {
+                targetPath = Path.Combine(runPath, "..", "Lib", $"{assemblyName.Name}.exe");
+                if (!File.Exists(targetPath)) return null;
+            }
 
             Console.WriteLine($"Attempting to load assembly '{resolveArgs.Name}' from '{targetPath}'");
             return Assembly.LoadFrom(targetPath);

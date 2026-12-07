@@ -28,4 +28,14 @@
     </ProjectReference>
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- These packets are just here for soure generation/compilation. -->
+    <!-- We don't actually reference them in code, though. So make sure the binary does not have a reference to them -->
+    <PackageReference Include="PolySharp" Version="1.16.0">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
+    </PackageReference>
+  </ItemGroup>
+
 </Project>

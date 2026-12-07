@@ -17,7 +17,6 @@ namespace OuterBeyond
         internal static void Main(string[] args) {
             // TODO: Smarter error handling
             AppDomain.CurrentDomain.UnhandledException += (_, e) => HandleException((Exception)e.ExceptionObject);
-
             // Make sure Breach and its libraries can get resolved
             AppDomain.CurrentDomain.AssemblyResolve += ResolveBreachAssembly;
 
@@ -27,20 +26,20 @@ namespace OuterBeyond
             catch (Exception e) {
                 HandleException(e);
             }
-            finally
-            {
-                Loader.Unload();
-            }
         }
 
         private static Assembly ResolveBreachAssembly(object sender, ResolveEventArgs resolveArgs) {
             var assemblyName = new AssemblyName(resolveArgs.Name);
+            using var log = File.AppendText("./Log/assembly_resolution.log");
+            log.WriteLine($"Trying to resolve '{assemblyName.FullName}'");
+            Console.WriteLine($"Trying to resolve '{assemblyName.FullName}'");
             var targetPath = Path.Combine(_runDir, "Breach", "Bin", $"{assemblyName.Name}.dll");
             if (!File.Exists(targetPath)) {
                 targetPath = Path.Combine(_runDir, "Breach", "Lib", $"{assemblyName.Name}.dll");
                 if (!File.Exists(targetPath)) return null;
             }
 
+            log.WriteLine($"Attempting to load assembly '{resolveArgs.Name}' from '{targetPath}'");
             Console.WriteLine($"Attempting to load assembly '{resolveArgs.Name}' from '{targetPath}'");
             return Assembly.LoadFrom(targetPath);
         }
@@ -56,11 +55,15 @@ namespace OuterBeyond
             patch_THDebug._Initialize();
             Loader.Load();
 
-            // Setup steam_appid.txt (Steam seems to look in the working directory)
-            Directory.SetCurrentDirectory(_runDir);
-            File.WriteAllText("steam_appid.txt", "332200");
+            try {
+                Directory.SetCurrentDirectory(_runDir);
 
-            orig_Main(args);
+                orig_Main(args);
+            }
+            finally
+            {
+                Loader.Unload();
+            }
         }
 
         private static void HandleException(Exception e) {

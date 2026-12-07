@@ -27,7 +27,7 @@ namespace Breach.Tools
                 var appender = new RollingFileAppender
                 {
                     Name = $"Mod-{id}",
-                    File = $"Logs/Mods/{id}.log",
+                    File = $"Log/Mods/{id}.log",
                     AppendToFile = true,
                     StaticLogFileName = true,
 

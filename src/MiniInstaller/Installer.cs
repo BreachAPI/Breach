@@ -71,12 +71,6 @@ namespace Breach.MiniInstaller
             Log("Creating stripped game for mod dev...");
             PublicizeAndStripAssembly(Paths.BackupExe, Paths.StrippedExe, members: false, strip: true, types: true);
 
-            Log("Creating temp directory...");
-            if (Directory.Exists(Paths.TempDirectory))
-                Directory.Delete(Paths.TempDirectory, true);
-
-            Directory.CreateDirectory(Paths.TempDirectory);
-
             if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("MONOMOD_DEPENDENCY_MISSING_THROW")))
             {
                 Environment.SetEnvironmentVariable("MONOMOD_DEPENDENCY_MISSING_THROW", "0");
@@ -127,7 +121,7 @@ namespace Breach.MiniInstaller
                 Log("Running MonoMod patcher...");
 
                 // TODO: Decide where to put the modded assembly
-                PatchAssembly(Paths.PubbedExe, Paths.TempExe);
+                PatchAssembly(Paths.PubbedExe, Paths.ModdedExe);
 
                 Log("MonoMod patcher completed.");
             }
@@ -144,22 +138,12 @@ namespace Breach.MiniInstaller
 
             Directory.CreateDirectory(Paths.ModsDirectory);
 
-            // On installe l'installation~
-
-            if (Directory.Exists(Paths.BinDirectory))
-                Directory.Delete(Paths.BinDirectory, recursive: true);
-
-            Directory.Move(Paths.TempDirectory, Paths.BinDirectory);
             File.Copy(Paths.ModdedExe, Paths.GameExe, overwrite: true);
 
             if (!Directory.Exists(Paths.LibDirectory))
                 Directory.CreateDirectory(Paths.LibDirectory);
-            File.Copy(Paths.HooksDll, Paths.HooksDllLibs, overwrite: true);
-
-            Log($"Cleaning up...");
-            if (Directory.Exists(Paths.TempDirectory))
-                Directory.Delete(Paths.TempDirectory, recursive: true);
-
+            // TODO: also strip hooks for ref dir
+            File.Copy(Paths.HooksDll, Paths.RefHooksDll, overwrite: true);
 
             return true;
         }

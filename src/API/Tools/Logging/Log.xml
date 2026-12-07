@@ -11,7 +11,7 @@
         </appender>
 
         <appender name="FileAppender" type="log4net.Appender.RollingFileAppender">
-            <file value="Logs/Log.log" />
+            <file value="Log/Breach.log" />
             <appendToFile value="false" />
 
             <rollingStyle value="Size" />

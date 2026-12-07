@@ -126,29 +126,16 @@ namespace Breach.MiniInstaller
         /// <summary>
         /// Path to the generated hooks assembly
         /// <br/>
-        /// Breach/Refs/AxiomVerge.Hooks.dll
+        /// Breach/Bin/AxiomVerge.Hooks.dll
         /// </summary>
         public static string HooksDll { get; private set; }
 
         /// <summary>
-        /// Path to the generated hooks assembly, in libs
+        /// Path to the stripped hooks assembly
         /// <br/>
-        /// Breach/Lib/AxiomVerge.Hooks.dll
+        /// Breach/Refs/AxiomVerge.Hooks.dll
         /// </summary>
-        public static string HooksDllLibs { get; private set; }
-
-        /// <summary>
-        /// Path to the installer's work directory, deleted after each run
-        /// <br/>
-        /// Breach/Temp/
-        /// </summary>
-        public static string TempDirectory { get; private set; }
-        /// <summary>
-        /// Path to the game's executable within the installer's work directory
-        /// <br/>
-        /// Breach/Temp/AxiomVerge.exe
-        /// </summary>
-        public static string TempExe { get; private set; }
+        public static string RefHooksDll { get; private set; }
 
         public static void SetPaths(DirectoryInfo folder)
         {
@@ -164,17 +151,15 @@ namespace Breach.MiniInstaller
 
             BreachDirectory = Path.Combine(GameDirectory, "Breach");
             BinDirectory = Path.Combine(BreachDirectory, "Bin");
-            ModdedExe = Path.Combine(BinDirectory, "AxiomVerge.exe");
+            ModdedExe = Path.Combine(BinDirectory, "AxiomVerge.Breach.exe");
             LibDirectory = Path.Combine(BreachDirectory, "Lib");
             InstallerDirectory = Path.Combine(BreachDirectory, "Install");
             PatchDirectory = Path.Combine(BreachDirectory, "Patch");
-            StripDirectory = Path.Combine(BreachDirectory, "Refs");
+            StripDirectory = Path.Combine(BreachDirectory, "Ref");
             StrippedExe = Path.Combine(StripDirectory, "strip_AxiomVerge.exe");
             PubbedExe = Path.Combine(StripDirectory, "pub_AxiomVerge.exe");
-            HooksDll = Path.Combine(StripDirectory, "AxiomVerge.Hooks.dll");
-            HooksDllLibs = Path.Combine(LibDirectory, "AxiomVerge.Hooks.dll");
-            TempDirectory = Path.Combine(BreachDirectory, "Temp");
-            TempExe = Path.Combine(TempDirectory, "AxiomVerge.exe");
+            HooksDll = Path.Combine(BinDirectory, "AxiomVerge.Hooks.dll");
+            RefHooksDll = Path.Combine(StripDirectory, "AxiomVerge.Hooks.dll");
         }
 
         public static bool IsInDirOrSubdir(string folder, string path) {
